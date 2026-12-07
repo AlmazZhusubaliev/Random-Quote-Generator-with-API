@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuoteBook — Words that are returned to</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="shortcut icon" href="canva-online-book-icon-MAG7yolZlQA.webp" type="image/x-icon">
+</head>
+<body>
+
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <a href="#" class="logo">
+          <span class="logo-badge">”</span>
+          <span class="logo-text">QuoteBook</span>
+        </a>
+        <span class="brand-tagline desktop-only">/ words that are returned to</span>
+      </div>
+
+      <a href="#favourites-section" class="fav-header-pill">
+        <span class="star-icon">★</span>
+        <span class="desktop-only">Favourites</span>
+        <span id="header-fav-count">2</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero-intro">
+      <p class="eyebrow">A SMALL RITUAL FOR BIG THOUGHTS</p>
+      <h1 class="hero-title">The right words. At the right moment.</h1>
+      <p class="hero-subtitle">Find a thought that resonates today.</p>
+
+      <div class="category-pills" id="category-pills">
+        <button class="pill-btn active" data-category="all">All</button>
+        <button class="pill-btn" data-category="inspirational">Motivation</button>
+        <button class="pill-btn" data-category="wisdom">Wisdom</button>
+        <button class="pill-btn" data-category="success">Success</button>
+        <button class="pill-btn" data-category="humor">Humour</button>
+      </div>
+    </section>
+
+    <section class="quote-stage">
+      <article class="quote-card" id="main-quote-card">
+        <div class="quote-card-top">
+          <span class="quote-number" id="quote-number">QUOTE № 024</span>
+          <span class="quote-category-tag" id="quote-category">Life</span>
+        </div>
+
+        <div class="quote-mark">“</div>
+
+        <blockquote class="quote-text" id="quote-text">
+          One must love life more than the meaning of life.
+        </blockquote>
+
+        <div class="quote-author-block">
+          <strong class="quote-author" id="quote-author">Fyodor Dostoevsky</strong>
+          <span class="quote-work" id="quote-work">«Brothers Karamazov»</span>
+        </div>
+
+        <div class="quote-actions">
+          <button id="new-quote-btn" class="btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+              <path d="M21 3v5h-5"/>
+            </svg>
+            <span>New quote</span>
+          </button>
+
+          <button id="copy-quote-btn" class="btn-secondary">Copy</button>
+
+          <button id="fav-quote-btn" class="btn-icon" aria-label="Add to favourites" title="Add to favourites">
+            <span id="main-fav-star">☆</span>
+          </button>
+        </div>
+      </article>
+
+      <p class="stage-caption">Words that you want to keep.</p>
+    </section>
+
+    <!-- СЕКЦИЯ ИЗБРАННЫХ ЦИТАТ -->
+    <section class="favourites-section" id="favourites-section">
+      <div class="fav-section-header">
+        <div class="fav-title-wrap">
+          <h2>Favourite quotes</h2>
+          <span class="fav-count-num" id="section-fav-count">2</span>
+        </div>
+        <button id="clean-fav-btn" class="clean-btn">Clean</button>
+      </div>
+
+      <div class="favourites-grid" id="favourites-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="footer-logo">QuoteBook</span>
+      <span class="footer-tagline">Less noise. More sense.</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
