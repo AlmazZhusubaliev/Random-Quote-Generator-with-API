@@ -22,7 +22,7 @@
 - **API:** [API Ninjas Quotes API](https://api-ninjas.com/api/quotes).
 - **Дизайн:** авторский макет в [Figma](https://www.figma.com/design/D8UqLXiKKqH0xN9GPcnG6F/QuoteBook?node-id=0-1&t=C4doNkdpWSz3ISVg-1).
 - **Презентация:** [QuoteBook — слова, к
-которым возвращаются](https://drive.google.com/file/d/16fKb27ERacBlZnAO1SUzQjVmvOrg7Ic1/view?usp=sharing)
+которым возвращаются](https://drive.google.com/file/d/1CYSoVHAaper1D6bPUCCmFocpmAbihX5U/view?usp=sharing)
 - **Сайт:** [QuoteBook — Words that are returned to](https://almazzhusubaliev.github.io/Random-Quote-Generator-with-API/)
 
 ---
