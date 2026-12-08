@@ -19,7 +19,7 @@
 - **HTML5** — семантическая разметка (`header`, `main`, `section`, `article`, `blockquote`, `footer`).
 - **CSS3** — CSS Grid, Flexbox, Media Queries, шрифтовая пара `Lora` + `Inter` с Google Fonts.
 - **JavaScript (ES6+)** — асинхронные запросы `fetch` (`async/await`) с передачей ключа в заголовке `X-Api-Key`, работа с DOM, `localStorage` и Clipboard API.
-- **API:** [API Ninjas Quotes API](https://api-ninjas.com/api/quotes) (`https://api.api-ninjas.com/v2/quotes`).
+- **API:** [API Ninjas Quotes API](https://api-ninjas.com/api/quotes).
 - **Дизайн:** авторский макет в [Figma](https://www.figma.com/design/D8UqLXiKKqH0xN9GPcnG6F/QuoteBook?node-id=0-1&t=C4doNkdpWSz3ISVg-1).
 - **Презентация:** [QuoteBook — слова, к
 которым возвращаются](https://drive.google.com/file/d/16fKb27ERacBlZnAO1SUzQjVmvOrg7Ic1/view?usp=sharing)
