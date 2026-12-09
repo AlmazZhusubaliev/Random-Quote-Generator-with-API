@@ -1,5 +1,7 @@
 const API_KEY = "bsuvMpgDLZTwhcH6yWFR8hoQRgVYrRumaV5B4lrt";
-const API_URL = "https://api.api-ninjas.com/v2/quotes";
+const API_BASE = "https://api.api-ninjas.com/v2";
+const CATEGORIES = ["wisdom", "philosophy", "life", "truth", "inspirational", "relationships", "love", "faith", "humor", "success",
+  "courage", "happiness", "art", "writing", "fear", "nature", "time", "freedom", "death", "leadership"];
 
 let currentQuote = {
   id: "024",
@@ -10,6 +12,10 @@ let currentQuote = {
 };
 
 let quoteCounter = 24;
+let dailyQuote = null;
+let dailyDay = "";
+let searchResults = [];
+let shareText = "";
 let selectedCategory = "all";
 
 let favourites = JSON.parse(localStorage.getItem("quotebook_favs")) || [
@@ -29,6 +35,9 @@ document.addEventListener("DOMContentLoaded", () => {
   renderMainQuote();
   renderFavourites();
   setupEvents();
+  setupSearch();
+  setupShare();
+  loadDailyQuote();
 });
 
 function setupEvents() {
@@ -64,22 +73,8 @@ async function fetchNewQuote() {
   card.classList.add("loading");
 
   try {
-    const url = selectedCategory === "all"
-      ? API_URL
-      : `${API_URL}?categories=${encodeURIComponent(selectedCategory)}`;
-
-    const response = await fetch(url, {
-      method: "GET",
-      headers: {
-        "X-Api-Key": API_KEY
-      }
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error: ${response.status}`);
-    }
-
-    const data = await response.json();
+    const params = selectedCategory === "all" ? {} : { categories: selectedCategory };
+    const data = await apiGet("randomquotes", params);
 
     if (Array.isArray(data) && data.length > 0) {
       const item = data[0];
@@ -97,6 +92,7 @@ async function fetchNewQuote() {
         category: capitalize(rawCategory)
       };
 
+      remember([currentQuote]);
       renderMainQuote();
     }
   } catch (error) {
@@ -143,6 +139,7 @@ function toggleCurrentFavourite() {
 }
 
 function updateMainFavButton() {
+  updateSaveButtons();
   const isSaved = favourites.some(item => item.quote === currentQuote.quote);
   const btn = document.getElementById("fav-quote-btn");
   const star = document.getElementById("main-fav-star");
@@ -193,7 +190,7 @@ function removeFavourite(index) {
 function copyFavourite(index, btnElement) {
   const item = favourites[index];
   if (!item) return;
-  copyTextToClipboard(`"${item.quote}" — ${item.author}`, btnElement);
+  copyTextToClipboard(formatQuote(item), btnElement);
 }
 
 async function copyTextToClipboard(text, buttonEl) {
@@ -224,4 +221,202 @@ function escapeHtml(str) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+/* ---------- API ---------- */
+
+async function apiGet(endpoint, params = {}) {
+  const query = new URLSearchParams(params).toString();
+  const response = await fetch(`${API_BASE}/${endpoint}${query ? "?" + query : ""}`, {
+    headers: { "X-Api-Key": API_KEY }
+  });
+  if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+  return response.json();
+}
+
+function normalize(item) {
+  const category = item.category || (item.categories && item.categories[0]) || "Wisdom";
+  return {
+    quote: item.quote,
+    author: item.author || "Unknown Author",
+    work: item.work || "",
+    category: category.toUpperCase()
+  };
+}
+
+function formatQuote(item) {
+  return `"${item.quote}" — ${item.author}`;
+}
+
+function readStorage(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+// История увиденных цитат: по ней работает поиск по ключевому слову
+function remember(items) {
+  const unique = uniqueQuotes([...items.map(normalize), ...readStorage("quotebook_seen", [])]);
+  localStorage.setItem("quotebook_seen", JSON.stringify(unique.slice(0, 300)));
+}
+
+function uniqueQuotes(items) {
+  return [...new Map(items.map(item => [item.quote, item])).values()];
+}
+
+/* ---------- Избранное для цитаты дня и поиска ---------- */
+
+function toggleSaved(item) {
+  const index = favourites.findIndex(f => f.quote === item.quote);
+  if (index !== -1) favourites.splice(index, 1);
+  else favourites.unshift(normalize(item));
+  saveFavourites();
+  renderFavourites();
+  updateMainFavButton();
+}
+
+function updateSaveButtons() {
+  const label = item => favourites.some(f => f.quote === item.quote) ? "Saved ★" : "Save";
+  if (dailyQuote) document.getElementById("daily-save-btn").textContent = label(dailyQuote);
+  document.querySelectorAll("[data-save]").forEach(btn => {
+    btn.textContent = label(searchResults[btn.dataset.save]);
+  });
+}
+
+/* ---------- Цитата дня ---------- */
+
+async function loadDailyQuote() {
+  let isStale = false;
+  try {
+    const data = await apiGet("quoteoftheday");
+    if (!data.length) throw new Error("Empty response");
+    dailyQuote = normalize(data[0]);
+    dailyDay = new Date().toDateString();
+    localStorage.setItem("quotebook_daily", JSON.stringify(dailyQuote));
+    remember([dailyQuote]);
+  } catch (error) {
+    console.error("Ошибка при получении цитаты дня:", error);
+    dailyQuote = readStorage("quotebook_daily", null);
+    isStale = true;
+  }
+
+  document.getElementById("daily-date").textContent = isStale
+    ? "OFFLINE"
+    : new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+  document.getElementById("daily-text").textContent = dailyQuote ? dailyQuote.quote : "Could not load today's quote.";
+  document.getElementById("daily-author").textContent = dailyQuote ? dailyQuote.author : "";
+  document.getElementById("daily-actions").hidden = !dailyQuote;
+  updateSaveButtons();
+}
+
+// Если вкладка открыта несколько дней, обновляем цитату при возвращении на неё
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && dailyDay !== new Date().toDateString()) loadDailyQuote();
+});
+
+/* ---------- Поиск ---------- */
+
+function setupSearch() {
+  document.getElementById("search-form").addEventListener("submit", event => {
+    event.preventDefault();
+    searchQuotes();
+  });
+  document.getElementById("daily-save-btn").addEventListener("click", () => toggleSaved(dailyQuote));
+  document.getElementById("daily-copy-btn").addEventListener("click", e => copyTextToClipboard(formatQuote(dailyQuote), e.target));
+  document.getElementById("daily-share-btn").addEventListener("click", () => openShare(dailyQuote));
+}
+
+async function searchQuotes() {
+  const mode = document.getElementById("search-mode").value;
+  const query = document.getElementById("search-input").value.trim();
+  if (query.length < 2) return;
+
+  const status = document.getElementById("search-status");
+  const button = document.getElementById("search-btn");
+  const needle = query.toLowerCase();
+  button.disabled = true;
+  status.textContent = "Searching…";
+
+  let local = [];
+  let requests = [];
+
+  if (mode === "author") {
+    // Бесплатный тариф отдаёт 1 цитату за запрос, поэтому делаем несколько
+    requests = Array.from({ length: 5 }, () => apiGet("randomquotes", { author: query }));
+  } else {
+    local = [...favourites, ...readStorage("quotebook_seen", [])]
+      .filter(item => `${item.quote} ${item.work || ""}`.toLowerCase().includes(needle));
+    // В API нет поиска по тексту: дополнительно ищем по теме и названию произведения
+    requests = Array.from({ length: 3 }, () => apiGet("randomquotes", { work: query }));
+    if (CATEGORIES.includes(needle)) {
+      requests.push(...Array.from({ length: 3 }, () => apiGet("randomquotes", { categories: needle })));
+    }
+  }
+
+  const responses = await Promise.allSettled(requests);
+  const remote = responses.filter(r => r.status === "fulfilled").flatMap(r => r.value).map(normalize);
+  remember(remote);
+  searchResults = uniqueQuotes([...local.map(normalize), ...remote]).slice(0, 20);
+  renderSearchResults();
+
+  const failed = responses.some(r => r.status === "rejected");
+  if (searchResults.length) {
+    status.textContent = `Found: ${searchResults.length}${failed ? " (some requests failed)" : ""}`;
+  } else {
+    status.textContent = failed ? "Search failed. Check your connection or API limit." : "Nothing found.";
+  }
+  button.disabled = false;
+}
+
+function renderSearchResults() {
+  document.getElementById("search-results").innerHTML = searchResults.map((item, idx) => `
+    <article class="fav-card">
+      <div>
+        <div class="fav-card-top"><span class="fav-card-cat">${escapeHtml(item.category)}</span></div>
+        <p class="fav-card-text">${escapeHtml(item.quote)}</p>
+      </div>
+      <div class="fav-card-bottom">
+        <span class="fav-card-author">${escapeHtml(item.author)}</span>
+        <div class="card-actions">
+          <button class="fav-card-copy" data-save="${idx}" onclick="toggleSaved(searchResults[${idx}])">Save</button>
+          <button class="fav-card-copy" onclick="copyTextToClipboard(formatQuote(searchResults[${idx}]), this)">Copy</button>
+          <button class="fav-card-copy" onclick="openShare(searchResults[${idx}])">Share</button>
+        </div>
+      </div>
+    </article>
+  `).join("");
+  updateSaveButtons();
+}
+
+/* ---------- Отправка в соцсети и мессенджеры ---------- */
+
+function setupShare() {
+  document.getElementById("share-quote-btn").addEventListener("click", () => openShare(currentQuote));
+
+  const nativeBtn = document.getElementById("share-native");
+  nativeBtn.hidden = !navigator.share;
+  nativeBtn.addEventListener("click", async () => {
+    try {
+      await navigator.share({ text: shareText });
+    } catch (err) {
+      if (err.name !== "AbortError") console.error("Ошибка отправки:", err);
+    }
+  });
+}
+
+function openShare(item) {
+  shareText = formatQuote(item);
+  const text = encodeURIComponent(shareText);
+  // Telegram требует параметр url: у опубликованного сайта это его адрес, локально — сам текст
+  const isPublic = location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
+  const telegram = isPublic
+    ? `url=${encodeURIComponent(location.origin + location.pathname)}&text=${text}`
+    : `url=${text}`;
+
+  document.getElementById("share-preview").textContent = shareText;
+  document.getElementById("share-telegram").href = `https://t.me/share/url?${telegram}`;
+  document.getElementById("share-whatsapp").href = `https://wa.me/?text=${text}`;
+  document.getElementById("share-x").href = `https://twitter.com/intent/tweet?text=${text}`;
+  document.getElementById("share-dialog").showModal();
 }

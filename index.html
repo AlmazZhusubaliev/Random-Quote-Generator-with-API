@@ -31,6 +31,19 @@
   </header>
 
   <main class="container main-content">
+    <section class="daily-card" aria-live="polite">
+      <div>
+        <p class="eyebrow">QUOTE OF THE DAY · <span id="daily-date"></span></p>
+        <p class="daily-text" id="daily-text">Loading…</p>
+        <p class="daily-author" id="daily-author"></p>
+      </div>
+      <div class="card-actions" id="daily-actions" hidden>
+        <button class="fav-card-copy" id="daily-save-btn">Save</button>
+        <button class="fav-card-copy" id="daily-copy-btn">Copy</button>
+        <button class="fav-card-copy" id="daily-share-btn">Share</button>
+      </div>
+    </section>
+
     <section class="hero-intro">
       <p class="eyebrow">A SMALL RITUAL FOR BIG THOUGHTS</p>
       <h1 class="hero-title">The right words. At the right moment.</h1>
@@ -74,6 +87,8 @@
 
           <button id="copy-quote-btn" class="btn-secondary">Copy</button>
 
+          <button id="share-quote-btn" class="btn-secondary">Share</button>
+
           <button id="fav-quote-btn" class="btn-icon" aria-label="Add to favourites" title="Add to favourites">
             <span id="main-fav-star">☆</span>
           </button>
@@ -81,6 +96,21 @@
       </article>
 
       <p class="stage-caption">Words that you want to keep.</p>
+    </section>
+
+    <!-- ПОИСК ЦИТАТ -->
+    <section class="search-section">
+      <div class="fav-title-wrap"><h2>Search quotes</h2></div>
+      <form class="search-form" id="search-form">
+        <select id="search-mode" aria-label="Search by">
+          <option value="author">Author</option>
+          <option value="keyword">Keyword</option>
+        </select>
+        <input type="search" id="search-input" placeholder="e.g. Einstein, love" aria-label="Search query" minlength="2" required>
+        <button type="submit" class="btn-primary" id="search-btn">Search</button>
+      </form>
+      <p class="search-status" id="search-status" aria-live="polite"></p>
+      <div class="favourites-grid" id="search-results"></div>
     </section>
 
     <!-- СЕКЦИЯ ИЗБРАННЫХ ЦИТАТ -->
@@ -103,6 +133,17 @@
       <span class="footer-tagline">Less noise. More sense.</span>
     </div>
   </footer>
+
+  <dialog class="share-dialog" id="share-dialog">
+    <p class="share-preview" id="share-preview"></p>
+    <div class="share-links">
+      <a class="btn-secondary" id="share-telegram" target="_blank" rel="noopener noreferrer">Telegram</a>
+      <a class="btn-secondary" id="share-whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a class="btn-secondary" id="share-x" target="_blank" rel="noopener noreferrer">X</a>
+      <button class="btn-secondary" id="share-native" type="button">More…</button>
+    </div>
+    <form method="dialog"><button class="clean-btn">Close</button></form>
+  </dialog>
 
   <script src="script.js"></script>
 </body>
